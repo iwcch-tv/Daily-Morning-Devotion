@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://iwcch-tv.github.io/Daily-Morning-Devotion/sitemap.xml
