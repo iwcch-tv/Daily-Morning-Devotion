@@ -103,9 +103,24 @@ footer a{color:var(--brand)}
    쪽이 ★구워져 있어 파이썬 쪽 오늘기준() 은 ★빌드한 날에 굳는다 — 날이 지나도 안 바뀐다.
    이 줄이 ★안 돌면 ★구울 때의 차례가 그대로 보인다 (떨어지는 쪽도 안전하다). */
 (function () {
-  function seoulToday() {
-    try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul' }).format(new Date()); }
-    catch (e) { return new Date().toISOString().slice(0, 10); }   /* 서울 기준 — 새벽 4시 30분에 올라간다 */
+  /* ★기준은 ★자정이 아니라 ★새벽 4시 30분이다.
+     날짜는 자정에 바뀌는데 ★영상은 04:30 에 공개된다 — 그 사이 ★네 시간 반 동안
+     「예정」이 빠진 채 ★비공개 영상을 가리키게 된다. 04:30 전이면 ★어제로 센다. */
+  var 공개시각 = 4 * 60 + 30;
+  function seoulCut() {
+    try {
+      var p = {};
+      new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit',
+        hour: '2-digit', minute: '2-digit', hour12: false
+      }).formatToParts(new Date()).forEach(function (x) { p[x.type] = x.value; });
+      var hh = +p.hour % 24;                       /* 자정을 24 로 주는 엔진이 있다 */
+      var d = new Date(Date.UTC(+p.year, +p.month - 1, +p.day));
+      if (hh * 60 + (+p.minute) < 공개시각) { d.setUTCDate(d.getUTCDate() - 1); }
+      return d.toISOString().slice(0, 10);
+    } catch (e) {
+      return new Date().toISOString().slice(0, 10);
+    }
   }
   function build(today) {
     var box = document.querySelector('.list');
@@ -132,8 +147,9 @@ footer a{color:var(--brand)}
     });
     return items.length;
   }
-  build(seoulToday());
+  build(seoulCut());
   window.__listByDate = build;   /* ★시험용 — 날짜를 찍어 부른다 */
+  window.__listCutoff = seoulCut; /* ★시험용 — 04:30 자가 제대로 도는지 본다 */
 })();
 </script>
 <section class="tonight"><p class="eyebrow">오늘 저녁, 가정에서</p><h2 class="th">아이의 머리에 손을 얹고</h2><p class="ex">아침에 묵상한 그 말씀으로 저녁에 온 가족이 함께 기도합니다. 아이를 위한 축복기도와 가정예배 순서가 날마다 준비되어 있습니다.</p><a class="go" href="https://iwcch-tv.github.io/Home-Blessing-Service-Guide/">무릎으로 짓는 축복의 우리 가정 →<small>오늘 날짜의 순서가 열립니다</small></a></section>
